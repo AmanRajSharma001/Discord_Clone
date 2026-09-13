@@ -1,3 +1,4 @@
+import "../../styles/Nitro.css"
 import FlyingBolt from "../../assets/Nitro_assets/FlyingBolt.png"
 import FlyingBell from "../../assets/Nitro_assets/FlyingBell.png"
 import FlyingKey from "../../assets/Nitro_assets/FlyingKey.png"

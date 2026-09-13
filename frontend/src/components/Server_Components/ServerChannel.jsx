@@ -1,3 +1,4 @@
+import "../../styles/ServerChannel.css"
 import { useState, useEffect, useRef } from "react"
 import ServerMembers from "./ServerMembers"
 import { createMessage } from "../../api/message";
@@ -12,6 +13,41 @@ export default function ServerChannel({server,channel,messages,setMessages,setSe
     useEffect(() => {
         scrollToBottom();
     }, [messages]);
+
+    const formatMessageTime = (timestamp) => {
+        const date = new Date(timestamp);
+
+        const datePart = date.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric"
+        });
+
+        const timePart = date.toLocaleTimeString("en-GB", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false
+        });
+
+        return `${datePart} ${timePart}`;
+    };
+
+    const isGroupedMessage = (index) => {
+        if (index === 0) return false;
+
+        const current = messages[index];
+        const previous = messages[index - 1];
+
+        if (current.author_id !== previous.author_id) {
+            return false;
+        }
+
+        const currentTime = new Date(current.created_at);
+        const previousTime = new Date(previous.created_at);
+
+        const difference = currentTime - previousTime;
+        return difference <= 5 * 60 * 1000;
+    };
 
     const handleEnterKey = async (e) => {
         if (e.key === "Enter" && !e.shiftKey) {
@@ -83,22 +119,36 @@ export default function ServerChannel({server,channel,messages,setMessages,setSe
                             </button>
                         </div>
                         <div className="server-channel-messages">
-                            {messages.map(msg => (
-                                <div key={msg.message_id} className="discord-chat-message">
-                                    <div className="discord-chat-avatar">
-                                        {msg.author?.username?.[0]?.toUpperCase()}
-                                    </div>
+                        {messages.map((msg, index) => {
+                            const grouped = isGroupedMessage(index);
+                            return (
+                                <div key={msg.message_id} className={`discord-chat-message ${grouped ? "grouped" : ""}`}>
+                                    {!grouped && (
+                                        <div className="discord-chat-avatar">
+                                            <img src={msg.author?.image} alt={msg.author?.username}/>
+                                        </div>
+                                    )}
+                                    {grouped && (
+                                        <div className="discord-chat-avatar-placeholder" />
+                                    )}
                                     <div className="discord-chat-content">
-                                        <span className="discord-chat-username">
-                                            {msg.author?.username}
-                                        </span>
-
+                                        {!grouped && (
+                                            <div className="discord-chat-header">
+                                                <span className="discord-chat-username">
+                                                    {msg.author?.username}
+                                                </span>
+                                                <span className="discord-chat-time">
+                                                    {formatMessageTime(msg.created_at)}
+                                                </span>
+                                            </div>
+                                        )}
                                         <p className="discord-chat-text">
                                             {msg.content}
                                         </p>
                                     </div>
                                 </div>
-                            ))}
+                            );
+                        })}
 
                             <div ref={messagesEndRef} />
                         </div>

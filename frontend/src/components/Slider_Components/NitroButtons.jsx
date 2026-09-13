@@ -1,3 +1,4 @@
+import "../../styles/Nitro.css"
 import FlyingWampus2 from "../../assets/Nitro_assets/FlyingWampus2.svg"
 import Cloud1 from "../../assets/Nitro_assets/Cloud1.svg"
 import Cloud2 from "../../assets/Nitro_assets/Cloud2.svg"

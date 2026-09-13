@@ -1,3 +1,4 @@
+import "../styles/Sidebar.css"
 import discordLogo from "../assets/DiscordLogo.png"
 import ownIcon from "../assets/brush.svg"
 import bookIcon from "../assets/book.svg"

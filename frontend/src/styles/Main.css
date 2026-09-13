@@ -1,0 +1,28 @@
+.main {
+  background: #1f2023;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.users {
+  background: #2b2d31;
+}
+
+.content-area {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 0;
+  background: #313338;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  border-left: 1px solid rgba(255,255,255,0.05);
+  border-top-left-radius: 14px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.friends-bar{
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}

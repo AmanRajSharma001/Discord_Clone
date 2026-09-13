@@ -1,3 +1,5 @@
+import "../../styles/Friends.css"
+import "../../styles/ActiveUsers.css"
 import ActiveUsers from "./ActiveUsers"
 import { useState,useEffect } from 'react'
 import FriendIcon from "../../assets/Add_Friend.svg"

@@ -1,3 +1,4 @@
+import "../styles/Slider.css"
 import {useState} from "react"
 
 function Slider({sliderComponent,setSliderComponent,users,setUserData,selectServer,user,setUser,groups,selectedGroup,setSelectedGroup,setOpenGroup}) {

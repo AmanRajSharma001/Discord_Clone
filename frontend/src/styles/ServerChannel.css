@@ -1,0 +1,311 @@
+.server-channel{
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+}
+
+.server-channel-navbar{
+  border-bottom: 1px solid #949ba453;
+  padding: 4.5px 12px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.server-channel-choice > h1{
+  font-size: 15px;
+  color:white;
+}
+
+.server-channel-choice > h1 > svg{
+  color:grey;
+  width: 18px;
+  height: 18px;
+}
+
+.server-channel-options{
+  display: flex;
+  flex-direction: row;
+  gap: 22px;
+}
+
+.server-channel-options > button > svg{
+  width: 18px;
+  height: 18px;
+  color: grey;
+}
+
+.server-channel-search{
+  display: flex;
+  align-items: center;
+  background: #1616166b;
+  padding: 6px;
+  border-radius: 7px;
+  border: 1px solid #353537;
+  transition: 0.15s;
+}
+
+.server-channel-search input{
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 210px;
+  height: 100%;
+  color: #dbdee1;
+  font-size: 14px;
+}
+
+.search-channel-search input::placeholder{
+  color: #949ba4;
+}
+
+.search-channel-search svg{
+  color: #949ba4;
+  flex-shrink: 0;
+}
+
+.server-main-data{
+  display: grid;
+  grid-template-columns: 1.6fr 0.5fr;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.server-main-left{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.server-scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.server-scroll-area::-webkit-scrollbar {
+  width: 8px;
+}
+
+.server-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.server-scroll-area::-webkit-scrollbar-thumb {
+  background-color: #1a1b1e;
+  border-radius: 4px;
+}
+
+.server-scroll-area::-webkit-scrollbar-thumb:hover {
+  background-color: #111214;
+}
+
+.server-welcome{
+  padding: 15px 10px;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.server-welcome > h1{
+  font-size: 30px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.server-welcome > p{
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.866);
+}
+
+.server-welcome > button{
+  background-color: #2e2e31b3;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 5px 10px;
+  font-size: 14px;
+  gap: 5px;
+  border-radius: 7px;
+  margin-top: 12px;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.server-welcome > button:hover{
+  background-color: #393940b3;
+}
+
+.server-welcome-icon{
+  border-radius: 50%;
+  background-color: #272729;
+  width: fit-content;
+  padding: 12px;
+  margin-bottom: 5px;
+}
+
+.server-welcome-icon > svg{
+  width: 44px;
+  height: 44px;
+}
+
+.server-text-area{
+  min-height: 44px;
+  background: #28292ab8;
+  border-radius: 8px;
+  border: 1px solid #373839b8;
+  display: flex;
+  align-items: center;
+  padding: 5px 12px;
+}
+
+.text-left{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.text-left button{
+    border:none;
+    background:none;
+    color:#b5bac1;
+    cursor:pointer;
+    width:24px;
+    height:24px;
+}
+
+.text-mid{
+    flex:1;
+    display:flex;
+    align-items:center;
+}
+
+.text-mid form{
+    width:100%;
+}
+
+.text-mid textarea{
+  width:100%;
+  resize:none;
+  border:none;
+  outline:none;
+  background:transparent;
+  color:#dbdee1;
+  font-size:15px;
+  padding:12px;
+  overflow:hidden;
+  display: flex;
+  align-items: center;
+}
+
+.text-mid textarea::placeholder{
+  color:#949ba4;
+}
+
+.text-right{
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+
+.text-right button{
+  border:none;
+  background:none;
+  color:#b5bac1;
+  cursor:pointer;
+  font-size:16px;
+}
+
+.server-channel-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 0;
+  width: 100%;
+}
+
+.discord-chat-message {
+  display: flex;
+  padding: 8px 16px;
+  gap: 16px;
+  align-items: flex-start;
+  transition: background-color 0.1s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.discord-chat-message:hover {
+  background-color: rgba(78, 80, 88, 0.08);
+}
+
+.discord-chat-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.discord-chat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+
+.discord-chat-username {
+  font-size: 16px;
+  font-weight: 500;
+  color: #f2f3f5;
+  line-height: 1.375rem;
+}
+
+.discord-chat-text {
+  font-size: 15px;
+  line-height: 1.375rem;
+  color: #dbdee1;
+  margin: 0;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.server-messages-scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-right: 4px;
+}
+
+.server-messages-scroll-area::-webkit-scrollbar {
+  width: 8px;
+}
+
+.server-messages-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.server-messages-scroll-area::-webkit-scrollbar-thumb {
+  background-color: #1a1b1e;
+  border-radius: 4px;
+}
+
+.server-messages-scroll-area::-webkit-scrollbar-thumb:hover {
+  background-color: #111214;
+}

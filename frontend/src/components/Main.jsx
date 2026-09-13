@@ -1,3 +1,4 @@
+import "../styles/Main.css"
 import GroupDm from "./dm_users/GroupDm";
 import UsersDm from "./dm_users/UsersDm";
 import ServerChannel from "./Server_Components/ServerChannel";

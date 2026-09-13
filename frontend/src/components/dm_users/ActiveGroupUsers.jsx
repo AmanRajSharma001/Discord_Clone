@@ -1,3 +1,4 @@
+import "../../styles/ActiveGroupUsers.css"
 import React from 'react'
 
 function ActiveGroupUsers({ groups, setGroups, selectedGroup,users,setUserData }) {

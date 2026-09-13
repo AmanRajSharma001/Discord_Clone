@@ -1,4 +1,5 @@
-import "./App.css"
+import "./styles/global.css"
+import "./styles/CreateGroup.css"
 import Navbar from "./components/Navbar.jsx"
 import Main from "./components/Main.jsx"
 import Slider from "./components/Slider.jsx"

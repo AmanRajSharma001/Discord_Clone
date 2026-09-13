@@ -1,0 +1,159 @@
+.channels{
+  width: 100%;
+  background: #18191c;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.channel-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #949ba453;
+  padding: 6.5px 10px;
+}
+
+.server-channel-option > button{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 7px;
+}
+
+.show-server-options:hover{
+  background-color: #3133368f;
+}
+
+.channel-events{
+  margin: 10px;
+  padding-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid #949ba453;
+}
+
+.channel-events > button{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  font-size: 15px;
+  color: grey;
+  border-radius: 7px;
+}
+
+.channel-events > button > svg{
+  width: 20px;
+  height: 20px;
+}
+
+.channel-events > button:hover{
+  background-color: #3133368f;
+  color: white;
+  cursor: pointer;
+}
+
+.channel-events > button:hover > svg{
+  color: grey
+}
+
+.channel-main-header{
+  padding: 9px 20px;
+}
+
+.channel-main-title{
+  display: flex;
+  justify-content: space-between;
+  color: grey;
+}
+
+.channel-main-title > svg:hover{
+  color: white;
+}
+
+.channel-main-title:hover{
+  cursor: pointer;
+}
+
+.channel-main-title:hover > button{
+  color: white;
+  cursor: pointer;
+}
+
+.channel-main-title > button{
+  font-size: 13.5px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  color: grey;
+  margin-bottom: 3px;
+}
+
+.channel-main-title > button > svg{
+  width: 15px;
+  height: 15px;
+  transition: 0.1s ease;
+}
+
+.channel-main-title.tilt > button > svg{
+  transform: rotate(-90deg);
+  transition: 0.1s ease;
+}
+
+.channel-main-content{
+  display: flex;
+  flex-direction: row;
+  gap: 7px;
+  padding: 5px 3px; 
+  margin-bottom: 3px; 
+  color: grey;
+  align-items: center;
+  width: 100%;
+}
+
+.main-content-header{
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.main-content-header > .head-left,.head-right{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+}
+
+.main-content-header > div > svg:hover{
+  color: white;
+}
+
+.main-content-header > .head-left > svg{
+  width: 20px;
+  height: 20px;
+}
+
+.channel-main-content:hover{
+  background: #3133368f;
+  border-radius: 7px;
+}
+
+.channel-main-content:hover > .main-content-header > .head-left > h2{
+  color: white;
+}
+
+.channel-main-content.active{
+  background: #484b4f8f;
+  border-radius: 7px;
+  color: white
+}

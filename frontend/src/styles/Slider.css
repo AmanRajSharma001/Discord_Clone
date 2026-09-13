@@ -1,0 +1,164 @@
+.slider {
+  display: flex;
+  flex-direction: column;
+  background: #18191c;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+}
+
+.slider-header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 42px;
+  border-bottom: 1px solid #949ba453;
+  flex-shrink: 0;
+}
+
+.slider-content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-top: 8px;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+.convo-header{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  height: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.028);
+  margin: 0 13px;
+  border-radius: 8px;
+  background: #1f1f1f;
+  padding: 0 10.5px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.convo-header > button{
+  font-size: 12.5px;
+  font-weight: 200;
+  letter-spacing: 0.5px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.convo-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px;
+}
+
+.convo-button {
+  width: 100%;
+  height: 37px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10.5px;
+  border: none;
+  border-radius: 7px;
+  background: 18191c;
+  color: grey;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.convo-button:hover {
+  background: #35373c;
+  color: #dbdee1;
+}
+
+.convo-button.active{
+  background-color: #35373c;
+  color: #dbdee1;
+}
+
+.convo-header:hover{
+  background-color: #36363679;
+}
+
+.convo-friends{
+  width: 95%;
+  border-top: 1px solid #949ba470 ;
+  margin: 0 auto;
+}
+
+.convo-users > .add-friends{
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  padding: 9px 15px;
+  color: gray;
+  width: 100%;
+  cursor: pointer;
+}
+
+.add-friends:hover > span{
+  color:white;
+}
+
+.convo-users > li{
+  list-style-type: none;
+  cursor: pointer;
+}
+
+.convo-user{
+  display: flex;
+  flex-direction: column;
+  width: 95%;
+  padding: 3.5px 10.5px;
+  margin: 1.5px auto;
+}
+
+.convo-user > .user-profile{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10.5px;
+  color: grey;
+}
+
+.convo-user > .user-profile:hover > h2{
+  color: white;
+}
+
+.convo-user:hover{
+  background: #35373c;
+  border-radius: 9px;
+}
+
+.convo-user.active{
+  background: #35373c;
+  border-radius: 9px;
+}
+
+.convo-user.active > .user-profile > h2{
+  color: white
+}
+
+.avatar-wrapper{
+  position: relative;
+  width: fit-content;
+}
+
+.status-icon{
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  bottom: -1px;
+  right: -1px;
+}

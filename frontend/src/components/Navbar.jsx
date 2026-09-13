@@ -1,3 +1,5 @@
+import "../styles/Navbar.css"
+
 function Navbar({sliderComponent,setSliderComponent}) {
   return (
     <div className='navbar'>

@@ -1,3 +1,5 @@
+import "../../styles/CreateGroup.css"
+
 function CreateGroup({selectedFriends,groupImage,handleCloseModal,handleCreateMessage,handleImageChange,groupName,setGroupName,users}) {
   return (
     <>

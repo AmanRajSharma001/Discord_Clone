@@ -1,0 +1,59 @@
+.navbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 32px;
+  padding: 0 16px 0 84px;
+  margin: 0;
+  background: #18191c;
+}
+
+.leftnavigation {
+  display: flex;
+  align-items: center;
+  gap: 10.5px;
+  color: #949ba4;
+  z-index: 1;
+}
+
+.leftnavigation svg {
+  width: 16px;
+  height: 16px;
+}
+
+.navtitle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #f2f3f5;
+  z-index: 1;
+}
+
+.navtitle svg {
+  width: 17.5px;
+  height: 17.5px;
+  color: #b5bac1;
+}
+
+.navtitle h3 {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.rightnavigation {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  color: #b5bac1;
+  z-index: 1;
+}
+
+.rightnavigation svg {
+  width: 19.5px;
+  height: 19.5px;
+}

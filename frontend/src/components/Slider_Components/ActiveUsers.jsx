@@ -1,3 +1,4 @@
+import "../../styles/ActiveUsers.css"
 import React from 'react'
 
 function ActiveUsers({users,setUserData,getRandomActivity}) {

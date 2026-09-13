@@ -1,3 +1,4 @@
+import "../../styles/GroupDm.css"
 import { useState,useEffect,useRef } from "react";
 import ActiveGroupUsers from "./ActiveGroupUsers"
 function GroupDm({ groups, setGroups, selectedGroup,users,setUserData,setOpenGroup }) {

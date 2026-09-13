@@ -1,0 +1,193 @@
+.message-choice{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: 42px;
+  padding: 0 19px;
+  gap: 13px;
+  border-bottom: 1px solid #949ba453;
+}
+
+.message-choice > button{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  font-size: 16px;
+  color: grey;
+}
+
+.message-options{
+  display: flex;
+  gap: 22px;
+  width: 100%;
+}
+
+.message-options > button{
+  padding: 3.5px 10.5px;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+.message-choice > .gap-2{
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.message-options > button:hover{
+  color:white;
+  background: #434549;
+}
+
+.message-options > .dm-button{
+  margin-left: auto;
+}
+
+.message-options > button.active{
+  background: #35373c;
+  color: white;
+}
+
+.message-choice > button:nth-child(1){
+  color:white;
+}
+
+.msg-req-compo{
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.message-requests-list{
+  padding: 25px 35px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.pending-requests-title{
+  color: #b5bac1;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.message-request-row{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0px;
+  border-top: 1px solid #2f3136;
+  border-radius: 7px;
+  transition: 0.15s;
+  margin-left: -15px;
+}
+
+.message-request-row:hover{
+  background: #2b2d31;
+}
+
+.message-request-left{
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-left: 12px;
+}
+
+.message-request-avatar{
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.message-request-info{
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
+}
+
+.message-request-top{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.message-request-top > h1{
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.message-request-top > span{
+  color: #949ba4;
+  font-size: 13px;
+}
+
+.message-request-info > p{
+  color: #949ba4;
+  font-size: 12.5px;
+}
+
+.message-request-actions{
+  display: flex;
+  align-items: center;
+  gap: 10.5px;
+  padding-right: 9px;
+}
+
+.ignore-btn{
+  background: #2b2d31;
+  border: none;
+  color: white;
+  padding: 5px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.ignore-btn:hover{
+  background: #3a3c43;
+}
+
+.accept-dm-btn{
+  background: #5865f2;
+  border: none;
+  color: white;
+  padding: 5px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: 0.15s;
+}
+
+.accept-dm-btn:hover{
+  background: #4752c4;
+}
+
+.spam-empty-state{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 210px;
+}
+
+.spam-empty-image{
+  width: 490px;
+  object-fit: contain;
+  opacity: 0.75;
+}
+
+.spam-empty-state > p{
+  color: #949ba4;
+  font-size: 17px;
+  margin-top: 20px;
+  font-weight: 500;
+}

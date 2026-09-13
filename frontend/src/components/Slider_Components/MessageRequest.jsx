@@ -1,3 +1,4 @@
+import "../../styles/MessageRequest.css"
 import { useState,useEffect } from 'react'
 import WampusSpam from "../../assets/WampusSpam.png"
 

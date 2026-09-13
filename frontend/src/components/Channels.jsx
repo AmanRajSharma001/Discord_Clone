@@ -1,3 +1,4 @@
+import "../styles/Channels.css"
 import { useState } from "react"
 
 function Channels({selectServer,setSelectServer,selectedChannel,setSelectedChannel}) {

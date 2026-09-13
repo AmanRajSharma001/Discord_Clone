@@ -1,3 +1,5 @@
+import "../../styles/UsersDm.css"
+import "../../styles/ServerChannel.css"
 import { useState, useEffect, useRef } from "react"
 import UserProf from "./UserProf";
 

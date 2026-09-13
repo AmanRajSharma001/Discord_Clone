@@ -1,3 +1,5 @@
+import "../../styles/UserProf.css"
+
 function UserProf({user,users}) {
     const userDat = users.find(x => x.id === user);
     if (!userDat) return null;

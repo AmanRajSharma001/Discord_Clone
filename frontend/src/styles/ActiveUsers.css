@@ -1,0 +1,75 @@
+.active-people{
+  padding: 13px 15px;
+}
+
+.active-people > h2{
+  font-size: 18.5px;
+  font-weight: 600;
+}
+
+.active-list-online{
+  background: #2b2d31;
+  border: 1px solid #3e3f42;
+  border-radius: 99px;
+  margin-top: 13px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10.5px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.active-list-online:hover{
+    background: #35373c;
+}
+
+.active-list-online:hover > .active-user-bottom{
+  background: #2324288d;
+}
+
+.active-user-top{
+  display: flex;
+  align-items: center;
+  gap: 10.5px;
+}
+
+.active-user-avatar{
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.active-user-info > h1{
+  color: white;
+  font-size: 15px;
+}
+
+.active-user-info > p{
+  color: #b5bac1;
+  font-size: 11.5px;
+}
+
+.active-user-bottom > h3{
+  color: #f2f3f5;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.active-user-bottom > p{
+  color: #b5bac1;
+  font-size: 11.5px;
+}
+
+.active-user-bottom{
+  border-top: 1px solid #3a3c43;
+  background: #232428;
+  margin: 2px -14px -12px -14px;
+  padding: 10.5px 14px 12px 14px;
+  border-bottom-left-radius: 9px;
+  border-bottom-right-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+}
