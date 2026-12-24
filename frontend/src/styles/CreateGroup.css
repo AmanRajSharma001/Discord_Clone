@@ -13,11 +13,12 @@
   flex-direction: column;
   background-color: #313338;
   width: 440px;
-  max-height: 530px;
-  border-radius: 8px;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.24);
+  max-width: 94vw;
+  max-height: min(530px, 90dvh);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
   overflow: hidden;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .dm-heading {

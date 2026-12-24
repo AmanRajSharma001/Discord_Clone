@@ -1,8 +1,13 @@
 .channels{
   width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   background: #18191c;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
   box-sizing: border-box;
 }
 
@@ -11,9 +16,10 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  padding-bottom: 12px;
+  min-height: 42px;
   border-bottom: 1px solid #949ba453;
   padding: 6.5px 10px;
+  flex-shrink: 0;
 }
 
 .server-channel-option > button{
@@ -66,13 +72,22 @@
 }
 
 .channel-main-header{
-  padding: 9px 20px;
+  padding: 9px 12px;
 }
 
 .channel-main-title{
   display: flex;
   justify-content: space-between;
-  color: grey;
+  align-items: center;
+  color: #949ba4;
+  padding: 0 4px;
+}
+
+.channel-main-title > svg{
+  flex-shrink: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.15s ease;
 }
 
 .channel-main-title > svg:hover{
@@ -89,49 +104,88 @@
 }
 
 .channel-main-title > button{
-  font-size: 13.5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 7px;
-  color: grey;
+  gap: 5px;
+  color: #949ba4;
   margin-bottom: 3px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .channel-main-title > button > svg{
-  width: 15px;
-  height: 15px;
-  transition: 0.1s ease;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
 }
 
 .channel-main-title.tilt > button > svg{
   transform: rotate(-90deg);
-  transition: 0.1s ease;
 }
 
 .channel-main-content{
   display: flex;
   flex-direction: row;
   gap: 7px;
-  padding: 5px 3px; 
-  margin-bottom: 3px; 
-  color: grey;
+  padding: 6px 8px;
+  margin-bottom: 2px;
+  color: #949ba4;
   align-items: center;
   width: 100%;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
 }
 
 .main-content-header{
   display: flex;
   flex-direction: row;
   width: 100%;
+  min-width: 0;
   justify-content: space-between;
+  align-items: center;
+  gap: 6px;
 }
 
-.main-content-header > .head-left,.head-right{
+.main-content-header > .head-left,
+.main-content-header > .head-right{
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+}
+
+.main-content-header > .head-left{
+  min-width: 0;
+  flex: 1;
+}
+
+.main-content-header > .head-left > h2{
+  font-size: 14.5px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.main-content-header > .head-right{
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.channel-main-content:hover > .main-content-header > .head-right,
+.channel-main-content.active > .main-content-header > .head-right,
+.channel-main-content:focus-within > .main-content-header > .head-right{
+  opacity: 1;
 }
 
 .main-content-header > div > svg:hover{
@@ -139,13 +193,14 @@
 }
 
 .main-content-header > .head-left > svg{
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
 }
 
 .channel-main-content:hover{
   background: #3133368f;
-  border-radius: 7px;
+  color: #dbdee1;
 }
 
 .channel-main-content:hover > .main-content-header > .head-left > h2{
@@ -153,7 +208,11 @@
 }
 
 .channel-main-content.active{
-  background: #484b4f8f;
-  border-radius: 7px;
-  color: white
+  background: #404249;
+  color: white;
+}
+
+.channels button:focus-visible{
+  outline: 2px solid #949cf7;
+  outline-offset: 2px;
 }
