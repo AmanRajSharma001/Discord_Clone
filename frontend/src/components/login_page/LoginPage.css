@@ -1,0 +1,132 @@
+.login-card {
+  display: flex;
+  align-items: center;
+  gap: 56px;
+}
+
+.login-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.login-forgot {
+  align-self: flex-start;
+  margin-top: -10px;
+  margin-bottom: 20px;
+}
+
+/* ================= RIGHT SECTION: QR PLACEHOLDER ================= */
+
+.login-right {
+  width: 248px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.login-qr-box {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  padding: 12px;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+  margin-bottom: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-qr-pattern {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  gap: 3px;
+  opacity: 0.34;
+}
+
+.qr-cell {
+  border-radius: 2px;
+  background: transparent;
+}
+
+.qr-cell.is-dark {
+  background: #18191c;
+}
+
+.login-qr-badge {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #18191c;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 5px #ffffff;
+}
+
+.login-qr-tag {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #18191c;
+  color: #e0e7ff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.login-right h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #f2f3f5;
+  margin: 0 0 8px;
+}
+
+.login-right p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #b5bac1;
+  margin: 0 0 12px;
+}
+
+.login-passkey {
+  font-size: 13.5px;
+}
+
+.login-passkey-notice {
+  margin-top: 10px !important;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(88, 101, 242, 0.16);
+  border: 1px solid rgba(148, 156, 247, 0.4);
+  color: #e0e7ff !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 780px) {
+  .login-card {
+    max-width: 480px;
+    gap: 28px;
+  }
+
+  .login-right {
+    display: none;
+  }
+}
