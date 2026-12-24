@@ -1,44 +1,152 @@
 @import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Kanit:ital,wght@0,800;1,800&family=Outfit:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
-*{
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* Place resets in @layer base so Tailwind v4 utility classes remain effective
+   and Safari/Brave share a consistent box model and typography baseline. */
+@layer base {
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
 
-body {
-  background: #313338;
-  color: #f2f3f5;
-  font-family: Arial, Helvetica, sans-serif;
-  overflow: hidden;
+  html {
+    width: 100%;
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    font-size: 16px;
+  }
+
+  body {
+    width: 100%;
+    height: 100%;
+    background: #313338;
+    color: #f2f3f5;
+    font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  button {
+    background: transparent;
+    border: none;
+  }
 }
 
 #root {
+  width: 100%;
+  height: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
-/* Merged from two .app declarations */
 .app {
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
-  min-height: 100vh;
   display: grid;
-  grid-template-rows: 32px 1fr;
+  grid-template-rows: 32px minmax(0, 1fr);
   background: #313338;
 }
 
-.mainpart{
+.app.has-banner,
+.app.has-guest-banner {
+  grid-template-rows: 32px auto minmax(0, 1fr);
+}
+
+.app.has-two-banners {
+  grid-template-rows: 32px auto auto minmax(0, 1fr);
+}
+
+.backend-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 16px;
+  background: #4e2a2c;
+  border-bottom: 1px solid rgba(242, 63, 67, 0.45);
+  color: #f8d7da;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.backend-status-banner button {
+  padding: 3px 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.backend-status-banner button:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.chat-error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: rgba(242, 63, 67, 0.16);
+  border: 1px solid rgba(242, 63, 67, 0.45);
+  color: #ffd7d9;
+  font-size: 13px;
+}
+
+.chat-error-banner button {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.chat-error-banner button:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.ai-typing-indicator {
+  padding: 2px 12px 6px;
+  font-size: 12.5px;
+  color: #b5bac1;
+  font-style: italic;
+}
+
+.mainpart {
   width: 100%;
   display: grid;
+  min-width: 0;
   min-height: 0;
-  grid-template-columns: 64px 1fr;
+  grid-template-columns: 64px minmax(0, 1fr);
   gap: 0;
   background: #18191c;
 }
 
+.mainpart > * {
+  min-width: 0;
+  min-height: 0;
+}
+
 /* Shared status icon — used across Slider, Friends, dm_users components */
-.status-icon{
+.status-icon {
   position: absolute;
   width: 16px;
   height: 16px;
@@ -47,7 +155,7 @@ body {
 }
 
 /* Shared gap-2 utility — used across Friends, ServerChannel, UsersDm, GroupDm, MessageRequest */
-.gap-2{
+.gap-2 {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -55,6 +163,6 @@ body {
 }
 
 /* Shared hidden utility */
-.hidden-compo{
+.hidden-compo {
   display: none;
 }

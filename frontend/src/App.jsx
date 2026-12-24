@@ -11,7 +11,18 @@ import Channels from "./components/Channels.jsx"
 import { useEffect, useState } from "react";
 import CreateGroup from "./components/dm_users/CreateGroup.jsx"
 import { getMessages } from "./api/message";
-
+import { verifyBackendIdentity } from "./api/axios";
+import { extractErrorMessage } from "./api/config";
+import LandingPage from "./components/landing_page/LandingPage.jsx";
+import LoginPage from "./components/login_page/LoginPage.jsx";
+import SignupPage from "./components/signup_page/SignupPage.jsx";
+import ForgotPasswordPage from "./components/auth/ForgotPasswordPage.jsx";
+import ResetPasswordPage from "./components/auth/ResetPasswordPage.jsx";
+import VerifyEmailPage from "./components/auth/VerifyEmailPage.jsx";
+import GuestModal from "./components/auth/GuestModal.jsx";
+import GuestBanner from "./components/auth/GuestBanner.jsx";
+import ClaimAccountModal from "./components/auth/ClaimAccountModal.jsx";
+import { useRouter } from "./utils/router.js";
 const activities = [
   {
     activity_type: "Playing",
@@ -255,7 +266,7 @@ const initialGroups = [
   }
 ];
 
-export default function App(){
+function DiscordWorkspace({ routeParams, onNavigate, guestSession, onOpenClaimModal, onExitGuest }) {
   const [user,setUser] = useState(null)
   const [sliderComponent,setSliderComponent] = useState(1);
   const [userData,setUserData] = useState(users);
@@ -271,24 +282,95 @@ export default function App(){
   const [modalSearchVal, setModalSearchVal] = useState("");
   const [groupImage, setGroupImage] = useState(null);
   const [groupName, setGroupName] = useState("");
+  const [backendState, setBackendState] = useState({
+    checked: false,
+    identityVerified: false,
+    ok: false,
+    database: "checking",
+    message: "",
+  });
+  const [messagesError, setMessagesError] = useState("");
+
+  // Derive deep-link server/channel fallback when navigating to /channels/:serverId/:channelId
+  const routeServer =
+    routeParams?.serverId && servers.length > 0
+      ? servers.find((s) => String(s.id) === String(routeParams.serverId)) || null
+      : null;
+  const activeServer = selectServer || routeServer;
+
+  const routeChannel = (() => {
+    if (!activeServer || !routeParams?.channelId) return null;
+    for (const category of activeServer.categories || []) {
+      const matched = (category.channels || []).find(
+        (c) => String(c.id) === String(routeParams.channelId)
+      );
+      if (matched) return matched;
+    }
+    return null;
+  })();
+  const activeChannel =
+    routeServer && !selectServer && routeChannel ? routeChannel : selectedChannel;
+
+  // Reflect selected server/channel in browser URL without disturbing normal state
+  const handleSelectServer = (nextServer) => {
+    setSelectServer(nextServer);
+    if (!nextServer) {
+      onNavigate("/channels/@me");
+    }
+  };
+
+  const handleSelectChannel = (nextChannel) => {
+    setSelectedChannel(nextChannel);
+    if (activeServer && nextChannel?.id != null) {
+      onNavigate(`/channels/${activeServer.id}/${nextChannel.id}`, { replace: true });
+    }
+  };
 
   useEffect(() => {
-      if (!selectedChannel?.id || typeof selectedChannel.id !== "number") {
+    let active = true;
+    const checkBackend = async () => {
+      const result = await verifyBackendIdentity();
+      if (!active) return;
+      setBackendState({ checked: true, ...result });
+    };
+    checkBackend();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+      if (!backendState.identityVerified) {
+          return;
+      }
+      if (!activeChannel?.id || typeof activeChannel.id !== "number") {
+          setMessages([]);
+          setMessagesError("");
           return;
       }
 
+      let active = true;
       const loadMessages = async () => {
+          setMessagesError("");
           try {
-              const data = await getMessages(selectedChannel.id);
-              setMessages(data);
-              console.log(data)
+              const data = await getMessages(activeChannel.id);
+              if (active) {
+                  setMessages(Array.isArray(data) ? data : []);
+              }
           } catch (error) {
-              console.error("Error loading messages:", error);
+              if (active) {
+                  setMessagesError(
+                      extractErrorMessage(error, "Unable to load messages for this channel.")
+                  );
+              }
           }
       };
 
       loadMessages();
-  }, [selectedChannel]);
+      return () => {
+          active = false;
+      };
+  }, [activeChannel, backendState.identityVerified]);
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
@@ -357,14 +439,43 @@ export default function App(){
     }
   };
 
+  const showBackendBanner = backendState.checked && !backendState.ok;
+  const showGuestBanner = Boolean(guestSession?.displayName);
+  const bannerCount = (showBackendBanner ? 1 : 0) + (showGuestBanner ? 1 : 0);
+
   return (
-    <div className="app">
+    <div
+      className={`app ${showBackendBanner ? "has-banner" : ""} ${
+        showGuestBanner ? "has-guest-banner" : ""
+      } ${bannerCount === 2 ? "has-two-banners" : ""}`}
+    >
       <Navbar sliderComponent = {sliderComponent} setSliderComponent = {setSliderComponent}/>
+      {showGuestBanner && (
+        <GuestBanner
+          displayName={guestSession.displayName}
+          onClaimAccount={onOpenClaimModal}
+          onExitGuest={onExitGuest}
+        />
+      )}
+      {showBackendBanner && (
+        <div className="backend-status-banner" role="alert">
+          <span>{backendState.message}</span>
+          <button
+            type="button"
+            onClick={async () => {
+              const result = await verifyBackendIdentity();
+              setBackendState({ checked: true, ...result });
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
       <div className="mainpart">
-        <Sidebar servers = {servers} setServers = {setServers} selectServer = {selectServer} setSelectServer = {setSelectServer} selectedChannel = {selectedChannel} setSelectedChannel = {setSelectedChannel} user = {user} setUser = {setUser}/>
+        <Sidebar servers = {servers} setServers = {setServers} selectServer = {activeServer} setSelectServer = {handleSelectServer} selectedChannel = {activeChannel} setSelectedChannel = {handleSelectChannel} user = {user} setUser = {setUser} backendReady = {backendState.identityVerified && backendState.ok} backendChecked = {backendState.checked}/>
         <div className="content-area">
-          {selectServer ? <Channels selectServer = {selectServer} setSelectServer = {setSelectServer} selectedChannel = {selectedChannel} setSelectedChannel = {setSelectedChannel}/> : <Slider sliderComponent = {sliderComponent} setSliderComponent = {setSliderComponent} users = {userData} setUserData = {setUserData} getRandomActivity = {getRandomActivity} selectServer = {selectServer} user = {user} setUser = {setUser} groups = {groups} selectedGroup = {selectedGroup} setSelectedGroup = {setSelectedGroup} setOpenGroup = {setOpenGroup}/>}
-          <Main sliderComponent = {sliderComponent} setSliderComponent = {setSliderComponent} users = {userData} setUserData = {setUserData} getRandomActivity = {getRandomActivity} messageRequests = {messageRequests} setMessageRequests = {setMessageRequests} selectServer = {selectServer} setSelectServer = {setSelectServer} selectedChannel = {selectedChannel} setSelectedChannel = {setSelectedChannel} messages={messages} setMessages = {setMessages} setServers = {setServers} user = {user} setUser = {setUser} groups = {groups} setGroups = {setGroups} selectedGroup = {selectedGroup} setOpenGroup = {setOpenGroup}/>
+          {activeServer ? <Channels selectServer = {activeServer} setSelectServer = {handleSelectServer} selectedChannel = {activeChannel} setSelectedChannel = {handleSelectChannel}/> : <Slider sliderComponent = {sliderComponent} setSliderComponent = {setSliderComponent} users = {userData} setUserData = {setUserData} getRandomActivity = {getRandomActivity} selectServer = {activeServer} user = {user} setUser = {setUser} groups = {groups} selectedGroup = {selectedGroup} setSelectedGroup = {setSelectedGroup} setOpenGroup = {setOpenGroup}/>}
+          <Main sliderComponent = {sliderComponent} setSliderComponent = {setSliderComponent} users = {userData} setUserData = {setUserData} getRandomActivity = {getRandomActivity} messageRequests = {messageRequests} setMessageRequests = {setMessageRequests} selectServer = {activeServer} setSelectServer = {handleSelectServer} selectedChannel = {activeChannel} setSelectedChannel = {handleSelectChannel} messages={messages} setMessages = {setMessages} messagesError={messagesError} setMessagesError={setMessagesError} setServers = {setServers} user = {user} setUser = {setUser} groups = {groups} setGroups = {setGroups} selectedGroup = {selectedGroup} setOpenGroup = {setOpenGroup}/>
         </div>
       </div>
       {openGroup && (
@@ -457,4 +568,102 @@ export default function App(){
       )}
     </div>
   )
+}
+
+export default function App() {
+  const { route, navigate } = useRouter();
+  const [guestModalState, setGuestModalState] = useState({
+    isOpen: false,
+    prefill: "",
+  });
+  const [claimModalOpen, setClaimModalOpen] = useState(false);
+  const [guestSession, setGuestSession] = useState(() => {
+    try {
+      const saved = window.sessionStorage.getItem("discord_clone_guest_preview");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const handleOpenGuestModal = (prefillName = "") => {
+    setGuestModalState({ isOpen: true, prefill: prefillName || "" });
+  };
+
+  const handleContinueAsGuest = (displayName) => {
+    const session = { displayName, isGuestPreview: true };
+    setGuestSession(session);
+    try {
+      window.sessionStorage.setItem("discord_clone_guest_preview", JSON.stringify(session));
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+    setGuestModalState({ isOpen: false, prefill: "" });
+    navigate("/channels/@me");
+  };
+
+  const handleExitGuest = () => {
+    setGuestSession(null);
+    setClaimModalOpen(false);
+    try {
+      window.sessionStorage.removeItem("discord_clone_guest_preview");
+    } catch {
+      // Ignore storage errors
+    }
+    navigate("/login");
+  };
+
+  if (route.name === "login") {
+    return <LoginPage onNavigate={navigate} />;
+  }
+
+  if (route.name === "register") {
+    return <SignupPage onNavigate={navigate} />;
+  }
+
+  if (route.name === "forgot-password") {
+    return <ForgotPasswordPage onNavigate={navigate} />;
+  }
+
+  if (route.name === "reset-password") {
+    return <ResetPasswordPage onNavigate={navigate} />;
+  }
+
+  if (route.name === "verify-email") {
+    return <VerifyEmailPage onNavigate={navigate} />;
+  }
+
+  if (route.name === "app-home" || route.name === "app-channel") {
+    return (
+      <>
+        <DiscordWorkspace
+          routeParams={route.params}
+          onNavigate={navigate}
+          guestSession={guestSession}
+          onOpenClaimModal={() => setClaimModalOpen(true)}
+          onExitGuest={handleExitGuest}
+        />
+        <ClaimAccountModal
+          isOpen={claimModalOpen}
+          displayName={guestSession?.displayName || ""}
+          onClose={() => setClaimModalOpen(false)}
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <LandingPage
+        onNavigate={navigate}
+        onOpenGuestModal={handleOpenGuestModal}
+      />
+      <GuestModal
+        isOpen={guestModalState.isOpen}
+        initialDisplayName={guestModalState.prefill}
+        onClose={() => setGuestModalState({ isOpen: false, prefill: "" })}
+        onContinue={handleContinueAsGuest}
+      />
+    </>
+  );
 }
