@@ -16,11 +16,18 @@
   position: relative;
 }
 
-.signup-select-wrap select {
-  appearance: none;
+.auth-page .signup-select-wrap select {
   -webkit-appearance: none;
-  padding-right: 32px;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+  color-scheme: dark;
+  padding-right: 34px;
   cursor: pointer;
+}
+
+.auth-page .signup-select-wrap select::-ms-expand {
+  display: none;
 }
 
 .signup-select-wrap select option {
