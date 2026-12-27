@@ -1,27 +1,20 @@
-const API_URL = "http://localhost:8000";
+import api from "./axios";
+import { extractErrorMessage } from "./config";
 
 export async function createServer(serverData) {
-    const response = await fetch(`${API_URL}/servers/`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(serverData)
-    });
-
-    if (!response.ok) {
-        throw new Error("Failed to create server");
+    try {
+        const response = await api.post("/servers/", serverData);
+        return response.data;
+    } catch (error) {
+        throw new Error(extractErrorMessage(error, "Failed to create server."));
     }
-
-    return await response.json();
 }
 
 export async function getServers() {
-    const response = await fetch(`${API_URL}/servers/`);
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch servers");
+    try {
+        const response = await api.get("/servers/");
+        return response.data;
+    } catch (error) {
+        throw new Error(extractErrorMessage(error, "Failed to load servers from backend."));
     }
-
-    return await response.json();
 }
