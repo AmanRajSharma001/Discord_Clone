@@ -2,10 +2,13 @@ import "../../styles/ServerChannel.css"
 import { useState, useEffect, useRef } from "react"
 import ServerMembers from "./ServerMembers"
 import { createMessage } from "../../api/message";
+import { extractErrorMessage } from "../../api/config";
 
-export default function ServerChannel({server,channel,messages,setMessages,setSelectServer,setSelectedChannel,setServers}) {
+export default function ServerChannel({server,channel,messages,setMessages,messagesError,setMessagesError,setSelectServer,setSelectedChannel,setServers}) {
     const [searchVal,setSearchVal] = useState("")
     const [chatVal,setChatVal] = useState("")
+    const [isSending,setIsSending] = useState(false)
+    const [sendError,setSendError] = useState("")
     const messagesEndRef = useRef(null)
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -53,8 +56,15 @@ export default function ServerChannel({server,channel,messages,setMessages,setSe
         if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
 
-            if (chatVal.trim() === "") return;
+            if (isSending || chatVal.trim() === "") return;
 
+            if (typeof channel?.id !== "number") {
+                setSendError("Please select a saved database channel before sending a message.");
+                return;
+            }
+
+            setIsSending(true);
+            setSendError("");
             try {
                 const newMessage = await createMessage({
                     channel_id: channel.id,
@@ -63,10 +73,11 @@ export default function ServerChannel({server,channel,messages,setMessages,setSe
                 });
 
                 setMessages(prevMessages => [...prevMessages, newMessage]);
-
                 setChatVal("");
             } catch (error) {
-                console.error("Error sending message:", error);
+                setSendError(extractErrorMessage(error, "Failed to send message."));
+            } finally {
+                setIsSending(false);
             }
         }
     };
@@ -153,6 +164,20 @@ export default function ServerChannel({server,channel,messages,setMessages,setSe
                             <div ref={messagesEndRef} />
                         </div>
                     </div>
+                    {(messagesError || sendError) && (
+                        <div className="chat-error-banner" role="alert">
+                            <span>{sendError || messagesError}</span>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSendError("");
+                                    setMessagesError?.("");
+                                }}
+                            >
+                                Dismiss
+                            </button>
+                        </div>
+                    )}
                     <div className="server-text-area">
                         <div className="text-left">
                             <button>

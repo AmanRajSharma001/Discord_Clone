@@ -40,7 +40,7 @@
   background: #1f1f1f;
   padding: 0 10.5px;
   cursor: pointer;
-  width: 100%;
+  width: calc(100% - 26px);
 }
 
 .convo-header > button{
@@ -69,7 +69,7 @@
   padding: 0 10.5px;
   border: none;
   border-radius: 7px;
-  background: 18191c;
+  background: transparent;
   color: grey;
   font-size: 14px;
   font-weight: 500;
@@ -153,12 +153,12 @@
 .avatar-wrapper{
   position: relative;
   width: fit-content;
+  flex-shrink: 0;
 }
 
-.status-icon{
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  bottom: -1px;
-  right: -1px;
+/* Restored selector dropped during CSS modularization */
+.convo-user .avatar-wrapper img {
+  width: 35px !important;
+  height: 35px !important;
+  object-fit: cover;
 }

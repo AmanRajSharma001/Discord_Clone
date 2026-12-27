@@ -59,20 +59,21 @@
   font-size: 14px;
 }
 
-.search-channel-search input::placeholder{
+.server-channel-search input::placeholder{
   color: #949ba4;
 }
 
-.search-channel-search svg{
+.server-channel-search svg{
   color: #949ba4;
   flex-shrink: 0;
 }
 
 .server-main-data{
   display: grid;
-  grid-template-columns: 1.6fr 0.5fr;
+  grid-template-columns: minmax(0, 1fr) clamp(200px, 22%, 260px);
   width: 100%;
   flex: 1;
+  min-width: 0;
   min-height: 0;
   padding: 12px;
   overflow: hidden;
@@ -83,8 +84,17 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
+}
+
+.server-main-right{
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid rgba(255,255,255,0.05);
+  padding-left: 12px;
 }
 
 .server-scroll-area {
@@ -268,6 +278,28 @@
   text-align: left;
 }
 
+.discord-chat-message.grouped {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.discord-chat-avatar-placeholder {
+  width: 40px;
+  flex-shrink: 0;
+}
+
+.discord-chat-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.discord-chat-time {
+  font-size: 12px;
+  color: #949ba4;
+  font-weight: 400;
+}
+
 .discord-chat-username {
   font-size: 16px;
   font-weight: 500;
@@ -282,30 +314,4 @@
   margin: 0;
   word-wrap: break-word;
   white-space: pre-wrap;
-}
-
-.server-messages-scroll-area {
-  flex: 1;
-  overflow-y: auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  padding-right: 4px;
-}
-
-.server-messages-scroll-area::-webkit-scrollbar {
-  width: 8px;
-}
-
-.server-messages-scroll-area::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.server-messages-scroll-area::-webkit-scrollbar-thumb {
-  background-color: #1a1b1e;
-  border-radius: 4px;
-}
-
-.server-messages-scroll-area::-webkit-scrollbar-thumb:hover {
-  background-color: #111214;
 }

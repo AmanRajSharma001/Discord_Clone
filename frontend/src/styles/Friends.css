@@ -21,19 +21,14 @@
 .friend-options{
   display: flex;
   gap: 22px;
-  width: 100%;
+  min-width: 0;
+  flex: 1;
 }
 
 .friend-options > button{
   padding: 3.5px 10.5px;
   border-radius: 6px;
   font-size: 16px;
-}
-
-.gap-2{
-  display: flex;
-  align-items: center;
-  gap: 7px;
   white-space: nowrap;
 }
 
@@ -42,8 +37,9 @@
   background: #35373c;
 }
 
-.friend-options > .dm-button{
+.friends-choice > .dm-button{
   margin-left: auto;
+  flex-shrink: 0;
 }
 
 .dm-button {
@@ -82,15 +78,17 @@
 
 .switch-component-friends{
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
   width: 100%;
   flex: 1;
+  min-width: 0;
   min-height: 0;
 }
 
 .compo-friends{
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
@@ -258,10 +256,6 @@
   color: rgb(237, 100, 100)
 }
 
-.hidden-compo{
-  display: none;
-}
-
 .add-friends-btn{
   padding: 20px 5px;
   position: relative;
@@ -418,9 +412,9 @@
   height: 28px;
 }
 
-.explore-options-button > p{
+.explore-options-btn > p{
   color: #f2f3f5;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 500;
 }
 
@@ -473,8 +467,8 @@
 .online-users{
   position: relative;
   border-left: 1px solid #3a3c43;
-  left: -4px;
   height: 100%;
+  min-width: 0;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;

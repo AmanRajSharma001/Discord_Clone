@@ -5,21 +5,30 @@ import FlyingKey from "../../assets/Nitro_assets/FlyingKey.png"
 import FlyingStar from "../../assets/Nitro_assets/FlyingStar.png"
 import FlyingHammer from "../../assets/Nitro_assets/FlyingHammer.png"
 import FlyingWampus from "../../assets/Nitro_assets/FlyingWampus.webm"
+import FlyingWampusMov from "../../assets/Nitro_assets/FlyingWampus.mov"
 import XboxBanner from "../../assets/Nitro_assets/xboxbgdiscord.webp"
 import Discord_Orb from "../../assets/Nitro_assets/Discord_Orbs.webm"
+import Discord_OrbMov from "../../assets/Nitro_assets/Discord_Orbs.mov"
 import Discord_User from "../../assets/Nitro_assets/Discord_User.webm"
+import Discord_UserMov from "../../assets/Nitro_assets/Discord_User.mov"
 import NavbarBackground from "../../assets/Nitro_assets/navbarBackground.webm"
+import NavbarBackgroundMov from "../../assets/Nitro_assets/navbarBackground.mov"
 import ProfileSync from "../../assets/Nitro_assets/ProfileSync.webm"
+import ProfileSyncMov from "../../assets/Nitro_assets/ProfileSync.mov"
 import VideoQuality from "../../assets/Nitro_assets/VideoQuality.webm"
+import VideoQualityMov from "../../assets/Nitro_assets/VideoQuality.mov"
 import MainBackground from "../../assets/Nitro_assets/MainBackground.webm"
+import MainBackgroundMov from "../../assets/Nitro_assets/MainBackground.mov"
 import FlyingWampus2 from "../../assets/Nitro_assets/FlyingWampus2.svg"
 import Emojies from "../../assets/Nitro_assets/Emojis.webm"
+import EmojiesMov from "../../assets/Nitro_assets/Emojis.mov"
 import Cloud1 from "../../assets/Nitro_assets/Cloud1.svg"
 import Cloud2 from "../../assets/Nitro_assets/Cloud2.svg"
 import HappyWampus from "../../assets/Nitro_assets/HappyWampus.png"
 
 import { useState } from "react"
 import NitroButtons from "./NitroButtons.jsx"
+import NitroVideo from "./NitroVideo.jsx"
 function Nitro() {
     const [isActive,setIsActive] = useState("home");
     const [subscribeView,setSubscribeView] = useState(false);
@@ -51,14 +60,14 @@ function Nitro() {
                 </div>
             </div>
             <div id="home" className='nitro-hero-section'>
-                <video className="nitro-bg-video" src={NavbarBackground} autoPlay muted loop playsInline />
+                <NitroVideo className="nitro-bg-video" webmSrc={NavbarBackground} movSrc={NavbarBackgroundMov} priority />
                 <div className="nitro-hero-scrim" />
-                    <img src={FlyingStar} className='nitro-floating nitro-star' alt="" />
-                    <img src={FlyingKey} className='nitro-floating nitro-key' alt="" />
-                    <img src={FlyingBolt} className='nitro-floating nitro-bolt' alt="" />
-                    <img src={FlyingBell} className='nitro-floating nitro-bell' alt="" />
-                    <img src={FlyingHammer} className='nitro-floating nitro-hammer' alt="" />
-                    <video className='nitro-floating nitro-wampus' src={FlyingWampus} autoPlay muted loop playsInline />
+                    <img src={FlyingStar} className='nitro-floating nitro-star' alt="" decoding="async" />
+                    <img src={FlyingKey} className='nitro-floating nitro-key' alt="" decoding="async" />
+                    <img src={FlyingBolt} className='nitro-floating nitro-bolt' alt="" decoding="async" />
+                    <img src={FlyingBell} className='nitro-floating nitro-bell' alt="" decoding="async" />
+                    <img src={FlyingHammer} className='nitro-floating nitro-hammer' alt="" decoding="async" />
+                    <NitroVideo className='nitro-floating nitro-wampus' webmSrc={FlyingWampus} movSrc={FlyingWampusMov} priority />
                     <div className='nitro-hero-content'>
                         <h1>UNLOCK A WORLD OF <br/> PERKS WITH NITRO</h1>
                         <div className='nitro-hero-buttons'>
@@ -116,14 +125,13 @@ function Nitro() {
                         <p>Terms & eligibility rules apply.</p>
                     </div>
                     <div className='whats-new-right'>
-                        <img src={XboxBanner} alt="Xbox Game Pass"/>
+                        <img src={XboxBanner} alt="Xbox Game Pass" loading="lazy" decoding="async" />
                     </div>
                 </div>
             </div>
             <div className="nitro-feature">
                 <div className="nitro-orb-feature">
-                    <video className = "discord-nitro-orb" src = {Discord_Orb} autoPlay muted loop playsInline>
-                    </video>
+                    <NitroVideo className="discord-nitro-orb" webmSrc={Discord_Orb} movSrc={Discord_OrbMov} />
                     <div className="feature-data">
                         <h2>Unlock more Orbs with Nitro</h2>
                         <p>Grow your stash with monthly Orb drops and a 1.2 multiplier on Quest Rewards</p>
@@ -131,8 +139,7 @@ function Nitro() {
                     </div>
                 </div>
                 <div className="nitro-user-feature">
-                    <video className = "discord-nitro-user" src = {Discord_User} autoPlay muted loop playsInline>
-                    </video>
+                    <NitroVideo className="discord-nitro-user" webmSrc={Discord_User} movSrc={Discord_UserMov} />
                     <div className="feature-data">
                         <h2>Same name. New look.</h2>
                         <p>Mix and match fonts, effects, and colors to create a display name that stands out in style.</p>
@@ -149,12 +156,12 @@ function Nitro() {
                         <button>Take me there</button>
                     </div>
                     <div className="showoff-right">
-                        <video className = "discord-nitro-profile" src = {ProfileSync} autoPlay muted loop playsInline></video>
+                        <NitroVideo className="discord-nitro-profile" webmSrc={ProfileSync} movSrc={ProfileSyncMov} />
                     </div>
                 </div>
                 <div className="nitro-themes">
                     <div className="theme-left">
-                        <video className = "discord-theme-profile" src = {MainBackground} autoPlay muted loop playsInline></video>
+                        <NitroVideo className="discord-theme-profile" webmSrc={MainBackground} movSrc={MainBackgroundMov} />
                     </div>
                     <div className="theme-right">
                         <h2>Make this place your space</h2>
@@ -164,16 +171,14 @@ function Nitro() {
                 </div>
                 <div className="nitro-feature2">
                     <div className="nitro-emoji-feature">
-                        <video className = "discord-nitro-emoji" src = {Emojies} autoPlay muted loop playsInline>
-                        </video>
+                        <NitroVideo className="discord-nitro-emoji" webmSrc={Emojies} movSrc={EmojiesMov} />
                         <div className="feature-data2">
                             <h2>Up your emoji game</h2>
                             <p>Hype, roast, and meme with custom emoji anywhere.</p>
                         </div>
                     </div>
                     <div className="nitro-videos-feature">
-                        <video className = "discord-nitro-videoqual" src = {VideoQuality} autoPlay muted loop playsInline>
-                        </video>
+                        <NitroVideo className="discord-nitro-videoqual" webmSrc={VideoQuality} movSrc={VideoQualityMov} />
                         <div className="feature-data2">
                             <h2>No limits, all fun</h2>
                             <p>Upload larger files and stream in HD up to 4K 60FPS.</p>
@@ -215,9 +220,9 @@ function Nitro() {
                     </button>
                 </div>
                 <div className="nitro-exclusive">
-                    <img src={Cloud1} className="exclusive-cloud cloud-1" alt="" />
-                    <img src={Cloud2} className="exclusive-cloud cloud-2" alt="" />
-                    <img src={FlyingWampus2} className="exclusive-wampus" alt="" />
+                    <img src={Cloud1} className="exclusive-cloud cloud-1" alt="" loading="lazy" decoding="async" />
+                    <img src={Cloud2} className="exclusive-cloud cloud-2" alt="" loading="lazy" decoding="async" />
+                    <img src={FlyingWampus2} className="exclusive-wampus" alt="" loading="lazy" decoding="async" />
                     <div className="nitro-exclusive-banner">
                         POPULAR
                     </div>
@@ -601,15 +606,15 @@ function Nitro() {
                     </tbody>
                 </table>
             </div>
-            <div id="home" className='nitro-ending-section'>
-                <video className="nitro-end-video" src={NavbarBackground} autoPlay muted loop playsInline />
+            <div id="get-nitro" className='nitro-ending-section'>
+                <NitroVideo className="nitro-end-video" webmSrc={NavbarBackground} movSrc={NavbarBackgroundMov} />
                 <div className="nitro-ending-scrim" />
-                    <img src={FlyingStar} className='nitro-floating nitro-star-end' alt="" />
-                    <img src={FlyingKey} className='nitro-floating nitro-key-end' alt="" />
-                    <img src={FlyingBolt} className='nitro-floating nitro-bolt-end' alt="" />
-                    <img src={FlyingBell} className='nitro-floating nitro-bell-end' alt="" />
-                    <img src={FlyingHammer} className='nitro-floating nitro-hammer-end' alt="" />
-                    <img src={HappyWampus} className='nitro-floating nitro-wampus-end' alt="" />
+                    <img src={FlyingStar} className='nitro-floating nitro-star-end' alt="" loading="lazy" decoding="async" />
+                    <img src={FlyingKey} className='nitro-floating nitro-key-end' alt="" loading="lazy" decoding="async" />
+                    <img src={FlyingBolt} className='nitro-floating nitro-bolt-end' alt="" loading="lazy" decoding="async" />
+                    <img src={FlyingBell} className='nitro-floating nitro-bell-end' alt="" loading="lazy" decoding="async" />
+                    <img src={FlyingHammer} className='nitro-floating nitro-hammer-end' alt="" loading="lazy" decoding="async" />
+                    <img src={HappyWampus} className='nitro-floating nitro-wampus-end' alt="" loading="lazy" decoding="async" />
                 <div className='nitro-end-content'>
                     <h1>WHAT ARE YOU <br/> WAITING FOR?</h1>
                 </div>

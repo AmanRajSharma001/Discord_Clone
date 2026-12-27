@@ -70,9 +70,10 @@
 
 .group-dm-data{
   display: grid;
-  grid-template-columns: 1.6fr 0.5fr;
+  grid-template-columns: minmax(0, 1fr) clamp(200px, 22%, 260px);
   width: 100%;
   flex: 1;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
@@ -82,6 +83,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
   padding: 12px;
@@ -319,4 +321,7 @@
 .group-main-right{
   border-left: 1px solid rgba(255,255,255,0.05);
   height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
 }

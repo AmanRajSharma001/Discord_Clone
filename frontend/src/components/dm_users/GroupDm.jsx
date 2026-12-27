@@ -1,122 +1,149 @@
 import "../../styles/GroupDm.css"
 import { useState,useEffect,useRef } from "react";
 import ActiveGroupUsers from "./ActiveGroupUsers"
+import { sendAIChat } from "../../api/ai";
+
+const SENDER_ID = 4;
+
 function GroupDm({ groups, setGroups, selectedGroup,users,setUserData,setOpenGroup }) {
     const [searchVal,setSearchVal] = useState("")
     const [chatVal,setChatVal] = useState("")
+    const [typingMembers,setTypingMembers] = useState([])
+    const [aiError,setAiError] = useState("")
     const messagesEndRef = useRef(null);
-    const VITE_HF_TOKEN = import.meta.env.VITE_HF_TOKEN;
+    const pendingTimersRef = useRef([]);
     const scrollToBottom = () => {messagesEndRef.current?.scrollIntoView()}
     const groupDat = groups.find(g => g.id === selectedGroup);
 
-    useEffect(() => {scrollToBottom();}, [groupDat.messages]);
-        const handleEnterKey = (e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
+    useEffect(() => {
+        setAiError("");
+        setTypingMembers([]);
+    }, [selectedGroup]);
 
-                if (chatVal.trim() === "") return;
-
-                const SENDER_ID = 4;
-                const userMessage = chatVal;
-
-                const currentGroupId = selectedGroup;
-                const currentMembers = groupDat.members;
-
-                const newMessage = {
-                    id: Date.now(),
-                    content: userMessage,
-                    timestamp: new Date().toISOString(),
-                    user: {
-                        id: SENDER_ID,
-                        name: "DeezBoi",
-                        tag: "deezboi",
-                        image: "https://picsum.photos/seed/deezboi/200",
-                    }
-                };
-
-                setGroups(prev =>
-                    prev.map(g =>
-                        g.id === currentGroupId
-                            ? { ...g, messages: [...g.messages, newMessage] }
-                            : g
-                    )
-                );
-                setChatVal("");
-
-                const eligibleMembers = currentMembers.filter(id => id !== SENDER_ID);
-                const shuffled = [...eligibleMembers].sort(() => Math.random() - 0.5);
-                const randomCount = Math.min(Math.floor(Math.random() * 3) + 1, shuffled.length);
-                const responders = shuffled.slice(0, randomCount);
-
-                responders.forEach((memberId, index) => {
-                    const member = users.find(u => u.id === memberId);
-                    if (!member) return;
-
-                    setTimeout(async () => {
-                        try {
-                            const response = await query({
-                                messages: [
-                                    {
-                                        role: "system",
-                                        content: `You are ${member.name}, chatting in a Discord group DM. Reply to the message in 3-10 words. Use lowercase, casual Discord slang, and emojis occasionally. Output ONLY your reply — no name prefix, no punctuation outside the reply, reply to the message with something related or similar to it.`
-                                    },
-                                    {
-                                        role: "user",
-                                        content: userMessage
-                                    }
-                                ],
-                                model: "Qwen/Qwen2.5-3B-Instruct:featherless-ai",
-                            });
-
-                            if (!response?.choices?.[0]?.message?.content) {
-                                console.error(`No response for ${member.name}:`, response);
-                                return;
-                            }
-
-                            const content = response.choices[0].message.content.trim();
-
-                            const aiMessage = {
-                                id: crypto.randomUUID(),
-                                content,
-                                timestamp: new Date().toISOString(),
-                                user: {
-                                    id: member.id,
-                                    name: member.name,
-                                    image: member.image
-                                }
-                            };
-
-                            setGroups(prev =>
-                                prev.map(g =>
-                                    g.id === currentGroupId
-                                        ? { ...g, messages: [...g.messages, aiMessage] }
-                                        : g
-                                )
-                            );
-
-                        } catch (error) {
-                            console.error(`AI ERROR for ${member.name}:`, error);
-                        }
-                    }, 1500 + index * 1500);
-                });
-            }
+    useEffect(() => {
+        return () => {
+            pendingTimersRef.current.forEach((timerId) => clearTimeout(timerId));
+            pendingTimersRef.current = [];
         };
+    }, []);
 
-        async function query(data) {
-            const response = await fetch(
-                "https://router.huggingface.co/v1/chat/completions",
-                {
-                    headers: {
-                        Authorization: `Bearer ${VITE_HF_TOKEN}`,
-                        "Content-Type": "application/json",
-                    },
-                    method: "POST",
-                    body: JSON.stringify(data),
+    useEffect(() => {
+        scrollToBottom();
+    }, [groupDat?.messages, typingMembers]);
+
+    if (!groupDat) {
+        return null;
+    }
+
+    const handleEnterKey = (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+
+            if (chatVal.trim() === "") return;
+
+            const userMessage = chatVal;
+            const currentGroupId = selectedGroup;
+            const currentMembers = groupDat.members;
+            const previousMessages = groupDat.messages || [];
+
+            const newMessage = {
+                id: Date.now(),
+                content: userMessage,
+                timestamp: new Date().toISOString(),
+                user: {
+                    id: SENDER_ID,
+                    name: "DeezBoi",
+                    tag: "deezboi",
+                    image: "https://picsum.photos/seed/deezboi/200",
                 }
+            };
+
+            setGroups(prev =>
+                prev.map(g =>
+                    g.id === currentGroupId
+                        ? { ...g, messages: [...g.messages, newMessage] }
+                        : g
+                )
             );
-            const result = await response.json();
-            return result;
+            setChatVal("");
+            setAiError("");
+
+            const historyMessages = previousMessages.slice(-10).map((msg) => ({
+                role: msg.user?.id === SENDER_ID ? "user" : "assistant",
+                content:
+                    msg.user?.id === SENDER_ID
+                        ? String(msg.content || "")
+                        : `${msg.user?.name || "Member"}: ${String(msg.content || "")}`,
+            }));
+
+            const eligibleMembers = currentMembers.filter(id => id !== SENDER_ID);
+            const shuffled = [...eligibleMembers].sort(() => Math.random() - 0.5);
+            const randomCount = Math.min(Math.floor(Math.random() * 3) + 1, shuffled.length);
+            const responders = shuffled.slice(0, randomCount);
+
+            responders.forEach((memberId, index) => {
+                const member = users.find(u => u.id === memberId);
+                if (!member) return;
+
+                setTypingMembers(prev =>
+                    prev.includes(member.name) ? prev : [...prev, member.name]
+                );
+
+                const timerId = setTimeout(async () => {
+                    pendingTimersRef.current = pendingTimersRef.current.filter((id) => id !== timerId);
+                    try {
+                        const response = await sendAIChat({
+                            messages: [
+                                {
+                                    role: "system",
+                                    content: `You are ${member.name}, chatting in a Discord group DM. Reply to the message in 3-10 words. Use lowercase, casual Discord slang, and emojis occasionally. Output ONLY your reply — no name prefix, no punctuation outside the reply, reply to the message with something related or similar to it.`
+                                },
+                                ...historyMessages,
+                                {
+                                    role: "user",
+                                    content: userMessage
+                                }
+                            ],
+                            model: "Qwen/Qwen2.5-3B-Instruct:featherless-ai",
+                        });
+
+                        const content = response?.reply?.trim();
+                        if (!content) {
+                            setAiError(`${member.name} returned an empty response.`);
+                            return;
+                        }
+
+                        const aiMessage = {
+                            id: crypto.randomUUID(),
+                            content,
+                            timestamp: new Date().toISOString(),
+                            user: {
+                                id: member.id,
+                                name: member.name,
+                                image: member.image
+                            }
+                        };
+
+                        setGroups(prev =>
+                            prev.map(g =>
+                                g.id === currentGroupId
+                                    ? { ...g, messages: [...g.messages, aiMessage] }
+                                    : g
+                            )
+                        );
+                    } catch (error) {
+                        setAiError(
+                            error?.message || `Failed to get a reply from ${member.name}.`
+                        );
+                    } finally {
+                        setTypingMembers(prev => prev.filter((name) => name !== member.name));
+                    }
+                }, 1000 + index * 1200);
+
+                pendingTimersRef.current.push(timerId);
+            });
         }
+    };
 
     return (
         <div className='group-dm'>
@@ -192,6 +219,17 @@ function GroupDm({ groups, setGroups, selectedGroup,users,setUserData,setOpenGro
                             <div ref={messagesEndRef} />
                         </div>
                     </div>
+                    {typingMembers.length > 0 && (
+                        <div className="ai-typing-indicator">
+                            {typingMembers.join(", ")} {typingMembers.length === 1 ? "is" : "are"} typing...
+                        </div>
+                    )}
+                    {aiError && (
+                        <div className="chat-error-banner" role="alert">
+                            <span>{aiError}</span>
+                            <button type="button" onClick={() => setAiError("")}>Dismiss</button>
+                        </div>
+                    )}
                     <div className="group-text-area">
                         <div className="group-text-left">
                             <button>

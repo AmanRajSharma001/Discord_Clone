@@ -2,55 +2,93 @@ import "../../styles/UsersDm.css"
 import "../../styles/ServerChannel.css"
 import { useState, useEffect, useRef } from "react"
 import UserProf from "./UserProf";
+import { sendAIChat } from "../../api/ai";
+
+const CURRENT_USER_ID = 4;
 
 function UsersDm({users,setUserData,user,setUser}) {
     const [searchVal,setSearchVal] = useState("")
     const [chatVal,setChatVal] = useState("")
+    const [isAiTyping,setIsAiTyping] = useState(false)
+    const [aiError,setAiError] = useState("")
     const messagesEndRef = useRef(null);
-    const VITE_HF_TOKEN = import.meta.env.VITE_HF_TOKEN;
+    const pendingTimersRef = useRef([]);
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView()
     }
-    const userDat = users.filter((x)=>x.id == user)[0];
-    useEffect(() => {scrollToBottom();}, [userDat.messages]);
-        const handleEnterKey = (e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
+    const userDat = users.find((x)=>x.id == user);
 
-                if (chatVal.trim() === "") return;
+    useEffect(() => {
+        setAiError("");
+        setIsAiTyping(false);
+    }, [user]);
 
-                const userMessage = chatVal;
-                const newMessage = {
-                    id: Date.now(),
-                    content: userMessage,
-                    timestamp: new Date().toISOString(),
-                    user: {
-                        id: 4,
-                        name: "DeezBoi",
-                        tag: "deezboi",
-                        image: "https://picsum.photos/seed/deezboi/200",
-                    }
-                };
+    useEffect(() => {
+        return () => {
+            pendingTimersRef.current.forEach((timerId) => clearTimeout(timerId));
+            pendingTimersRef.current = [];
+        };
+    }, []);
 
-                setUserData(prev =>
-                    prev.map(u =>
-                        u.id === user
-                            ? {
-                                ...u,
-                                messages: [...u.messages, newMessage]
-                            }
-                            : u
-                    )
-                );
-                setChatVal("");
-                setTimeout(async () => {
-                    try {
-                        const response = await query({
-                            messages: [
-                                {
-                                role: "system",
-                                content: `
-                                    You are ${userDat.name}.
+    useEffect(() => {
+        scrollToBottom();
+    }, [userDat?.messages, isAiTyping]);
+
+    if (!userDat) {
+        return null;
+    }
+
+    const handleEnterKey = (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+
+            if (chatVal.trim() === "") return;
+
+            const targetUserId = userDat.id;
+            const targetUser = userDat;
+            const userMessage = chatVal;
+            const previousMessages = targetUser.messages || [];
+
+            const newMessage = {
+                id: Date.now(),
+                content: userMessage,
+                timestamp: new Date().toISOString(),
+                user: {
+                    id: CURRENT_USER_ID,
+                    name: "DeezBoi",
+                    tag: "deezboi",
+                    image: "https://picsum.photos/seed/deezboi/200",
+                }
+            };
+
+            setUserData(prev =>
+                prev.map(u =>
+                    u.id === targetUserId
+                        ? {
+                            ...u,
+                            messages: [...u.messages, newMessage]
+                        }
+                        : u
+                )
+            );
+            setChatVal("");
+            setAiError("");
+            setIsAiTyping(true);
+
+            const historyMessages = previousMessages.slice(-10).map((msg) => ({
+                role: msg.user?.id === CURRENT_USER_ID ? "user" : "assistant",
+                content: String(msg.content || ""),
+            }));
+
+            const timerId = setTimeout(async () => {
+                pendingTimersRef.current = pendingTimersRef.current.filter((id) => id !== timerId);
+                try {
+                    const response = await sendAIChat({
+                        messages: [
+                            {
+                            role: "system",
+                            content: `
+                                    You are ${targetUser.name}.
 
                                     Identity:
                                     - Real Discord user.
@@ -91,60 +129,50 @@ function UsersDm({users,setUserData,user,setUser}) {
                                     Output only the reply message.
                                     Respond to the message directly
                                 `
-                                },
-                                {
-                                    role: "user",
-                                    content: userMessage
-                                }
-                            ],
-                            model: "Qwen/Qwen2.5-3B-Instruct:featherless-ai",
-                        });
+                            },
+                            ...historyMessages,
+                            {
+                                role: "user",
+                                content: userMessage
+                            }
+                        ],
+                        model: "Qwen/Qwen2.5-3B-Instruct:featherless-ai",
+                    });
 
-                        if (!response?.choices) {
-                            console.error("Invalid response:", response);
-                            return;
-                        }
-                        const aiReply = response.choices[0].message.content;
-                        const aiMessage = {
-                            id: Date.now() + 1,
-                            content: aiReply,
-                            timestamp: new Date().toISOString(),
-                            user: userDat
-                        };
-
-                        setUserData(prev =>
-                            prev.map(u =>
-                                u.id === user
-                                    ? {
-                                        ...u,
-                                        messages: [...u.messages, aiMessage]
-                                    }
-                                    : u
-                            )
-                        );
-
-                    } catch (error) {
-                        console.error("AI ERROR:", error);
+                    const aiReply = response?.reply;
+                    if (!aiReply) {
+                        setAiError(`${targetUser.name} returned an empty response.`);
+                        return;
                     }
-                }, 2000);
-            }
-        };
+                    const aiMessage = {
+                        id: Date.now() + Math.random(),
+                        content: aiReply,
+                        timestamp: new Date().toISOString(),
+                        user: targetUser
+                    };
 
-        async function query(data) {
-            const response = await fetch(
-                "https://router.huggingface.co/v1/chat/completions",
-                {
-                    headers: {
-                        Authorization: `Bearer ${VITE_HF_TOKEN}`,
-                        "Content-Type": "application/json",
-                    },
-                    method: "POST",
-                    body: JSON.stringify(data),
+                    setUserData(prev =>
+                        prev.map(u =>
+                            u.id === targetUserId
+                                ? {
+                                    ...u,
+                                    messages: [...u.messages, aiMessage]
+                                }
+                                : u
+                        )
+                    );
+                } catch (error) {
+                    setAiError(
+                        error?.message || `Failed to get a reply from ${targetUser.name}.`
+                    );
+                } finally {
+                    setIsAiTyping(false);
                 }
-            );
-            const result = await response.json();
-            return result;
+            }, 800);
+
+            pendingTimersRef.current.push(timerId);
         }
+    };
 
     return (
         <div className='user-dm'>
@@ -219,6 +247,15 @@ function UsersDm({users,setUserData,user,setUser}) {
                             <div ref={messagesEndRef} />
                         </div>
                     </div>
+                    {isAiTyping && (
+                        <div className="ai-typing-indicator">{userDat.name} is typing...</div>
+                    )}
+                    {aiError && (
+                        <div className="chat-error-banner" role="alert">
+                            <span>{aiError}</span>
+                            <button type="button" onClick={() => setAiError("")}>Dismiss</button>
+                        </div>
+                    )}
                     <div className="user-text-area">
                         <div className="user-text-left">
                             <button>
