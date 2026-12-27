@@ -1,0 +1,35 @@
+# Runtime metadata written by the local dev launcher
+.dev-runtime.json
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments and caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Node dependencies and builds
+node_modules/
+dist/
+dist-ssr/
+
+# Database dumps
+*.sql
+*.dump
+*.sqlite
+*.sqlite3
+
+# macOS and editors
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Logs
+*.log
