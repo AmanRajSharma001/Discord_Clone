@@ -449,7 +449,7 @@ flowchart TD
 
 ```mermaid
 sequenceDiagram
-    actor Client as Client (Swagger / curl; UI planned)
+    actor Client as Client (Swagger / curl, UI planned)
     participant Auth as auth.py (/auth)
     participant Sec as core/security.py
     participant DB as PostgreSQL (users)
@@ -491,7 +491,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor Client as Client (Swagger / curl; UI uses sessionStorage preview)
+    actor Client as Client (Swagger / curl, UI uses sessionStorage preview)
     participant Auth as auth.py (/auth)
     participant Sec as core/security.py
     participant DB as PostgreSQL (users)
@@ -541,7 +541,7 @@ sequenceDiagram
     participant DB as PostgreSQL (messages)
     participant HF as Hugging Face Router
 
-    Note over User,DB: Path A — Server Channel Messaging (REST persisted; JWT & WebSockets planned)
+    Note over User,DB: Path A — Server Channel Messaging (REST persisted, JWT & WebSockets planned)
     App->>Proxy: GET /api/messages/{channel_id}
     Proxy->>MsgAPI: GET /messages/{channel_id}
     MsgAPI->>DB: SELECT messages ordered by created_at ASC
