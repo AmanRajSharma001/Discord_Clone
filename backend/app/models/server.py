@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String
+from sqlalchemy import DateTime, ForeignKey, String, Boolean
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -32,7 +32,7 @@ class Channel(Base):
     category_id: Mapped[int] = mapped_column(ForeignKey("server_categories.category_id"), nullable=False)
     channel_name: Mapped[str] = mapped_column(String, nullable=False)
     channel_type: Mapped[str] = mapped_column(String, nullable=False)
-
+    is_private: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
 
 class ServerMember(Base):
     __tablename__ = "server_members"
