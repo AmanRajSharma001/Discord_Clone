@@ -4,7 +4,7 @@ A full-stack Discord-inspired web application built with **React + Vite** on the
 
 It combines a responsive Discord-style workspace (landing page, server navigation, channels, DMs, group DMs, friends interface, Nitro showcase, and authentication screens) with a PostgreSQL-backed REST API supporting servers, channels, messages, JWT/Argon2 authentication, guest accounts, guest-to-permanent account claiming, and server-side AI chat routing.
 
-> **Repository Status Note:** Architecture, workflow, and database diagrams are intentionally deferred to a separate documentation phase. No `LICENSE` file is currently included in this repository.
+> **Repository Status Note:** Architecture and workflow diagrams below reflect commit `c86261b` (source of truth). Unfinished or unwired connections are shown with dashed arrows. No `LICENSE` file is currently included in this repository.
 
 ---
 
@@ -13,6 +13,16 @@ It combines a responsive Discord-style workspace (landing page, server navigatio
 - [Project Overview](#project-overview)
 - [Technology Stack](#technology-stack)
 - [Feature Status](#feature-status)
+- [Architecture & Workflows](#architecture--workflows)
+  - [1. Overall System Architecture](#1-overall-system-architecture)
+  - [2. Frontend Architecture](#2-frontend-architecture)
+  - [3. Backend Architecture](#3-backend-architecture)
+  - [4. Database ER Diagram](#4-database-er-diagram)
+  - [5. Authentication Workflow Overview](#5-authentication-workflow-overview)
+  - [6. Signup and Login Workflow](#6-signup-and-login-workflow)
+  - [7. Guest Login and Account Claiming Workflow](#7-guest-login-and-account-claiming-workflow)
+  - [8. Messaging Workflow](#8-messaging-workflow)
+  - [9. Server and Channel Creation Workflow](#9-server-and-channel-creation-workflow)
 - [Project Structure](#project-structure)
 - [Installation Guide](#installation-guide)
 - [Environment Configuration](#environment-configuration)
@@ -98,6 +108,495 @@ This section reflects the **actual state of the repository** — distinguishing 
 - Server members sidebar (`ServerMembers.jsx` is currently minimal).
 - Quests and Shop modules (`Quests.jsx`, `Shop.jsx`, and corresponding backend model/router/schema files are empty stubs).
 - Automated backend (`pytest`) and frontend test suites, plus resolving existing ESLint errors.
+
+---
+
+## Architecture & Workflows
+
+All diagrams below are derived directly from the current codebase (`main` at `c86261b`). Solid arrows represent implemented runtime paths; dashed arrows represent planned, stubbed, or not-yet-wired paths.
+
+### 1. Overall System Architecture
+
+```mermaid
+flowchart TD
+    User["User Browser"]
+
+    subgraph DevLauncher["Local Dev Orchestration (start_dev.sh + scripts/dev.py)"]
+        Runtime[".dev-runtime.json (gitignored)"]
+    end
+
+    subgraph Frontend["Frontend (React 19 + Vite 8)"]
+        ReactApp["Discord Clone UI (frontend/src)"]
+        ViteProxy["Vite Dev Proxy (/api, strips /api, ws: true)"]
+        SupaClient["Supabase JS Client (api/supabase.js)"]
+    end
+
+    subgraph Backend["Backend API (FastAPI + Uvicorn)"]
+        FastAPI["FastAPI App (backend/app/main.py)"]
+        ORM["SQLAlchemy 2.0 ORM"]
+        Alembic["Alembic Migrations"]
+        AIService["AI Service (services/ai_service.py)"]
+    end
+
+    subgraph DataAndExternal["Persistence & External Services"]
+        Postgres[("PostgreSQL Database")]
+        HFRouter["Hugging Face Inference Router"]
+        SupaStorage[("Supabase Storage (bucket: Dc clone)")]
+    end
+
+    DevLauncher -.->|"configures ports & target"| ViteProxy
+    DevLauncher -.->|"starts & probes /health"| FastAPI
+    DevLauncher -.->|"writes runtime metadata"| Runtime
+    Runtime -.->|"read by vite.config.js"| ViteProxy
+
+    User -->|"HTTP / UI interactions"| ReactApp
+    ReactApp -->|"Axios REST (/api/...)"| ViteProxy
+    ViteProxy -->|"HTTP JSON"| FastAPI
+    ReactApp -.->|"Production REST (VITE_API_BASE_URL)"| FastAPI
+    ReactApp -.->|"Planned WebSocket (buildWebSocketUrl)"| FastAPI
+
+    FastAPI -->|"queries & transactions"| ORM
+    ORM -->|"psycopg2 connection pool"| Postgres
+    Alembic -->|"schema migrations"| Postgres
+
+    FastAPI -->|"POST /ai/chat"| AIService
+    AIService -->|"HTTPS + Bearer HF_TOKEN"| HFRouter
+
+    ReactApp -->|"optional icon upload"| SupaClient
+    SupaClient -->|"HTTPS upload & public URL"| SupaStorage
+```
+
+### 2. Frontend Architecture
+
+```mermaid
+flowchart TD
+    Entry["main.jsx"]
+    App["App.jsx (routing & shared state)"]
+    Router["utils/router.js (History API)"]
+
+    subgraph PublicAndAuth["Public & Auth Views (UI only — not wired to /auth API yet)"]
+        Landing["LandingPage.jsx (/)"]
+        Login["LoginPage.jsx (/login)"]
+        Signup["SignupPage.jsx (/register)"]
+        Recovery["Forgot / Reset / Verify Pages"]
+        GuestModal["GuestModal.jsx"]
+        ClaimModal["ClaimAccountModal.jsx"]
+        SessionStore[("sessionStorage: discord_clone_guest_preview")]
+    end
+
+    subgraph Workspace["Main Workspace (/channels/@me & /channels/:serverId/:channelId)"]
+        Sidebar["Sidebar.jsx (server list & create modal)"]
+        Channels["Channels.jsx (channel sidebar)"]
+        CreateChannel["CreateChannel.jsx (modal UI only)"]
+        Slider["Slider.jsx (DM / Friends / Nitro nav)"]
+        Navbar["Navbar.jsx"]
+        MainView["Main.jsx (active view switcher)"]
+    end
+
+    subgraph ContentViews["Workspace Content Components"]
+        ServerChannel["ServerChannel.jsx"]
+        Friends["Friends.jsx (local seed state)"]
+        MsgReq["MessageRequest.jsx (local seed state)"]
+        UsersDm["UsersDm.jsx (AI + local state)"]
+        GroupDm["GroupDm.jsx (AI + local state)"]
+        UserProf["UserProf.jsx (mock profile view)"]
+        Nitro["Nitro.jsx + NitroVideo.jsx + NitroButtons.jsx"]
+        ServerMembers["ServerMembers.jsx (minimal stub)"]
+        EmptyStubs["Quests.jsx / Shop.jsx (empty stubs)"]
+    end
+
+    subgraph APILayer["Frontend API Layer (frontend/src/api/)"]
+        AxiosCfg["axios.js + config.js"]
+        ServersAPI["servers.js"]
+        MessageAPI["message.js"]
+        AIAPI["ai.js"]
+        SupaAPI["supabase.js"]
+    end
+
+    Entry --> App
+    App --> Router
+    App --> Landing
+    App --> Login
+    App --> Signup
+    App --> Recovery
+    Landing --> GuestModal
+    GuestModal -->|"preview session"| SessionStore
+    App --> ClaimModal
+
+    App --> Sidebar
+    App --> Channels
+    App --> Slider
+    App --> Navbar
+    App --> MainView
+    Channels --> CreateChannel
+
+    MainView --> ServerChannel
+    MainView --> Friends
+    MainView --> MsgReq
+    MainView --> UsersDm
+    MainView --> GroupDm
+    MainView --> UserProf
+    MainView --> Nitro
+    MainView -.-> ServerMembers
+    MainView -.-> EmptyStubs
+
+    App -->|"GET /health"| AxiosCfg
+    App -->|"GET /messages/:channelId"| MessageAPI
+    Sidebar -->|"GET & POST /servers/"| ServersAPI
+    Sidebar -->|"uploadServerIcon()"| SupaAPI
+    ServerChannel -->|"POST /messages/ (author_id: 1)"| MessageAPI
+    UsersDm -->|"POST /ai/chat"| AIAPI
+    GroupDm -->|"POST /ai/chat"| AIAPI
+
+    ServersAPI --> AxiosCfg
+    MessageAPI --> AxiosCfg
+    AIAPI --> AxiosCfg
+
+    Login -.->|"planned: POST /auth/login"| AxiosCfg
+    Signup -.->|"planned: POST /auth/signup"| AxiosCfg
+    GuestModal -.->|"planned: POST /auth/guest"| AxiosCfg
+    ClaimModal -.->|"planned: POST /auth/claim"| AxiosCfg
+```
+
+### 3. Backend Architecture
+
+```mermaid
+flowchart TD
+    AppEntry["app/main.py (FastAPI, CORS, X-Service middleware)"]
+    Health["GET / and GET /health"]
+
+    subgraph ActiveRouters["Implemented Routers"]
+        AuthRouter["routers/auth.py (/auth/*)"]
+        ServersRouter["routers/servers.py (/servers/*)"]
+        MessagesRouter["routers/messages.py (/messages/*)"]
+        AIRouter["routers/ai.py (/ai/*)"]
+    end
+
+    subgraph StubRouters["Empty Stub Routers (Planned)"]
+        Stubs["channels.py, friends.py, groups.py, users.py, quests.py, shop.py"]
+        Deps["dependencies.py (empty stub)"]
+    end
+
+    subgraph Schemas["Pydantic Schemas (app/schemas/)"]
+        AuthSchemas["auth.py & user.py"]
+        ServerSchemas["server.py"]
+        MsgSchemas["message.py"]
+    end
+
+    subgraph CoreAndServices["Core & Services"]
+        Config["core/config.py (.env loader)"]
+        Security["core/security.py (Argon2 + PyJWT)"]
+        DB["core/database.py (engine, Base, get_db)"]
+        AISvc["services/ai_service.py (urllib client)"]
+        StorageStub["core/storage.py (unused Supabase helper)"]
+    end
+
+    subgraph Models["SQLAlchemy Models (app/models/)"]
+        UserModel["user.py (users)"]
+        ServerModel["server.py (servers, categories, channels, members)"]
+        MsgModel["message.py (messages)"]
+    end
+
+    Postgres[("PostgreSQL")]
+    HFRouter["Hugging Face Router"]
+
+    AppEntry --> Health
+    AppEntry --> AuthRouter
+    AppEntry --> ServersRouter
+    AppEntry --> MessagesRouter
+    AppEntry --> AIRouter
+    AppEntry -.-> Stubs
+    AppEntry -.-> Deps
+    AppEntry -->|"create_all() on startup"| DB
+
+    AuthRouter --> AuthSchemas
+    AuthRouter --> Security
+    AuthRouter --> UserModel
+    AuthRouter --> DB
+
+    ServersRouter --> ServerSchemas
+    ServersRouter --> ServerModel
+    ServersRouter --> UserModel
+    ServersRouter --> DB
+
+    MessagesRouter --> MsgSchemas
+    MessagesRouter --> MsgModel
+    MessagesRouter --> ServerModel
+    MessagesRouter --> UserModel
+    MessagesRouter --> DB
+
+    AIRouter --> AISvc
+    AISvc --> Config
+    AISvc --> HFRouter
+
+    Security --> Config
+    DB --> Config
+    Health -->|"SELECT 1"| DB
+    DB --> Postgres
+    StorageStub -.-> Config
+```
+
+### 4. Database ER Diagram
+
+```mermaid
+erDiagram
+    users {
+        int user_id PK
+        string username "NOT NULL, UNIQUE (uq_users_username)"
+        string tag "NOT NULL, default user"
+        string image "NULL"
+        string status "NOT NULL, default offline"
+        string email "NULL, UNIQUE (uq_users_email)"
+        string password_hash "NULL"
+        string display_name "NULL"
+        date date_of_birth "NULL"
+        boolean is_guest "NOT NULL, default false"
+        boolean is_verified "NOT NULL, default false"
+        datetime created_at "NOT NULL, tz-aware"
+        string banner "NULL"
+        string bio "NULL, max 190"
+        string pronouns "NULL, max 40"
+        string accent_color "NULL, max 7"
+        string theme_primary_color "NULL, max 7"
+        string theme_secondary_color "NULL, max 7"
+    }
+
+    servers {
+        int server_id PK
+        string server_name "NOT NULL"
+        string server_icon "NULL"
+        int owner_id FK "-> users.user_id"
+        string description "NULL"
+        datetime created_at
+    }
+
+    server_categories {
+        int category_id PK
+        int server_id FK "-> servers.server_id"
+        string category_name "NOT NULL"
+    }
+
+    server_channels {
+        int channel_id PK
+        int category_id FK "-> server_categories.category_id"
+        string channel_name "NOT NULL"
+        string channel_type "NOT NULL"
+        boolean is_private "NOT NULL, default false"
+    }
+
+    server_members {
+        int id PK
+        int server_id FK "-> servers.server_id"
+        int member_id FK "-> users.user_id"
+        string member_role "default member"
+        datetime joined_at
+    }
+
+    messages {
+        int message_id PK "indexed"
+        int channel_id FK "-> server_channels.channel_id"
+        int author_id FK "-> users.user_id"
+        text content "NOT NULL"
+        datetime created_at "NOT NULL, UTC"
+    }
+
+    users ||--o{ servers : "owns (owner_id)"
+    users ||--o{ server_members : "joins (member_id)"
+    servers ||--o{ server_members : "has members (server_id)"
+    servers ||--o{ server_categories : "contains (server_id)"
+    server_categories ||--o{ server_channels : "contains (category_id)"
+    server_channels ||--o{ messages : "stores (channel_id)"
+    users ||--o{ messages : "authors (author_id)"
+```
+
+> **Note:** No foreign-key tables currently exist in PostgreSQL for friends, direct messages, group DMs, quests, or shop items; those backend model files are currently empty stubs.
+
+### 5. Authentication Workflow Overview
+
+```mermaid
+flowchart TD
+    Start["Client Request to /auth/* (API implemented; frontend UI wiring planned)"]
+    Start --> Choice{"Select Auth Flow"}
+
+    Choice -->|"POST /auth/signup"| Signup["Validate username, email, DOB (>= 13) & uniqueness"]
+    Signup --> HashS["Hash password (Argon2 via pwdlib)"]
+    HashS --> SaveS["Insert permanent user (is_guest = false)"]
+    SaveS --> TokenS["Sign JWT (sub = user_id, iat, exp)"]
+
+    Choice -->|"POST /auth/login"| Login["Lookup user by normalized email"]
+    Login --> VerifyL["Verify password (Argon2)"]
+    VerifyL --> OnlineL["Set status = online"]
+    OnlineL --> TokenL["Sign JWT (sub = user_id, iat, exp)"]
+
+    Choice -->|"POST /auth/guest"| Guest["Generate guest_<16 hex> username"]
+    Guest --> SaveG["Insert guest user (is_guest = true, no email/password)"]
+    SaveG --> TokenG["Sign JWT (sub = user_id, is_guest = true, iat, exp)"]
+
+    Choice -->|"POST /auth/claim + Bearer JWT"| DecodeC["Decode JWT & enforce exp, sub"]
+    DecodeC --> CheckG{"is_guest == true in JWT and DB?"}
+    CheckG -->|"No"| Deny["HTTP 403 Forbidden"]
+    CheckG -->|"Yes"| ValidateC["Validate email uniqueness & DOB (>= 13)"]
+    ValidateC --> UpgradeC["Hash password (Argon2) & update row in place (is_guest = false)"]
+    UpgradeC --> TokenC["Sign permanent JWT (no is_guest claim)"]
+
+    TokenS --> Resp["Return { access_token, token_type: bearer, user }"]
+    TokenL --> Resp
+    TokenG --> Resp
+    TokenC --> Resp
+```
+
+### 6. Signup and Login Workflow
+
+```mermaid
+sequenceDiagram
+    actor Client as Client (Swagger / curl; UI planned)
+    participant Auth as auth.py (/auth)
+    participant Sec as core/security.py
+    participant DB as PostgreSQL (users)
+
+    Note over Client,DB: Signup Flow (POST /auth/signup)
+    Client->>Auth: email, username, display_name, password, date_of_birth
+    Auth->>Auth: Normalize email/username & check age >= 13 (400 on failure)
+    Auth->>DB: SELECT user by email and username
+    DB-->>Auth: Existing record or none
+    alt Email or username already exists
+        Auth-->>Client: 409 Conflict
+    else Available
+        Auth->>Sec: hash_password(password) [Argon2]
+        Sec-->>Auth: password_hash
+        Auth->>DB: INSERT User (is_guest=false, status=online)
+        DB-->>Auth: Saved User (user_id)
+        Auth->>Sec: create_access_token(sub=user_id) [PyJWT]
+        Sec-->>Auth: access_token
+        Auth-->>Client: 201 Created { access_token, token_type, user }
+    end
+
+    Note over Client,DB: Login Flow (POST /auth/login)
+    Client->>Auth: email, password
+    Auth->>Auth: Normalize email
+    Auth->>DB: SELECT user by email
+    DB-->>Auth: User record or none
+    Auth->>Sec: verify_password(password, user.password_hash) [Argon2]
+    alt Missing user or invalid password
+        Auth-->>Client: 401 Unauthorized
+    else Valid credentials
+        Auth->>DB: UPDATE status = online
+        Auth->>Sec: create_access_token(sub=user_id) [PyJWT]
+        Sec-->>Auth: access_token
+        Auth-->>Client: 200 OK { access_token, token_type, user }
+    end
+```
+
+### 7. Guest Login and Account Claiming Workflow
+
+```mermaid
+sequenceDiagram
+    actor Client as Client (Swagger / curl; UI uses sessionStorage preview)
+    participant Auth as auth.py (/auth)
+    participant Sec as core/security.py
+    participant DB as PostgreSQL (users)
+
+    Note over Client,DB: Guest Login (POST /auth/guest)
+    Client->>Auth: { display_name }
+    Auth->>Auth: Validate non-empty display_name & generate guest_<16 hex>
+    Auth->>DB: INSERT User (is_guest=true, email=null, password_hash=null)
+    DB-->>Auth: Guest User (user_id)
+    Auth->>Sec: create_access_token(sub=user_id, extra_claims={ is_guest: true })
+    Sec-->>Auth: guest_access_token
+    Auth-->>Client: 201 Created { access_token, token_type, user }
+
+    Note over Client,DB: Claim Guest Account (POST /auth/claim)
+    Client->>Auth: Authorization: Bearer guest_access_token + email, password, date_of_birth
+    Auth->>Sec: decode_access_token(token)
+    alt Token invalid or expired
+        Auth-->>Client: 401 Unauthorized
+    else Valid token
+        Auth->>Auth: Verify claim is_guest == true
+        Auth->>DB: SELECT User by user_id (sub)
+        alt Missing user or is_guest == false
+            Auth-->>Client: 403 Forbidden
+        else Eligible guest user
+            Auth->>DB: Check email uniqueness (409 if taken)
+            Auth->>Auth: Validate DOB not future & age >= 13 (400 if invalid)
+            Auth->>Sec: hash_password(password) [Argon2]
+            Auth->>DB: UPDATE User in place (email, password_hash, dob, is_guest=false)
+            DB-->>Auth: Upgraded User (same user_id)
+            Auth->>Sec: create_access_token(sub=user_id) [permanent JWT]
+            Sec-->>Auth: permanent_access_token
+            Auth-->>Client: 200 OK { access_token, token_type, user }
+        end
+    end
+```
+
+### 8. Messaging Workflow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant App as App.jsx / ServerChannel.jsx
+    participant DM as UsersDm.jsx / GroupDm.jsx
+    participant Proxy as Vite Proxy (/api)
+    participant MsgAPI as routers/messages.py
+    participant AIAPI as routers/ai.py + ai_service.py
+    participant DB as PostgreSQL (messages)
+    participant HF as Hugging Face Router
+
+    Note over User,DB: Path A — Server Channel Messaging (REST persisted; JWT & WebSockets planned)
+    App->>Proxy: GET /api/messages/{channel_id}
+    Proxy->>MsgAPI: GET /messages/{channel_id}
+    MsgAPI->>DB: SELECT messages ordered by created_at ASC
+    DB-->>MsgAPI: Message list + author relation
+    MsgAPI-->>App: 200 OK MessageResponse[]
+
+    User->>App: Submit message in channel
+    App->>Proxy: POST /api/messages/ { channel_id, author_id: 1, content }
+    Proxy->>MsgAPI: POST /messages/
+    MsgAPI->>DB: Validate channel & author exist, INSERT message
+    DB-->>MsgAPI: Saved Message
+    MsgAPI-->>App: 200 OK MessageResponse
+
+    Note over User,HF: Path B — AI DM / Group DM Messaging (non-AI DMs stay in React state)
+    User->>DM: Send chat prompt
+    DM->>Proxy: POST /api/ai/chat { messages, model? }
+    Proxy->>AIAPI: POST /ai/chat
+    AIAPI->>HF: HTTPS POST chat/completions (Bearer HF_TOKEN)
+    alt Provider error or missing/expired token
+        HF-->>AIAPI: HTTP error / timeout
+        AIAPI-->>DM: 502 / 503 / 504 / 429 (token redacted)
+    else Success
+        HF-->>AIAPI: Completion JSON
+        AIAPI-->>DM: 200 OK { reply, model }
+    end
+```
+
+### 9. Server and Channel Creation Workflow
+
+```mermaid
+flowchart TD
+    User["User clicks Create Server"] --> Sidebar["Sidebar.jsx Modal"]
+    Sidebar --> HasIcon{"Custom server icon selected?"}
+
+    HasIcon -->|"Yes"| Upload["uploadServerIcon() in api/supabase.js (<= 5MB image)"]
+    Upload --> Supa[("Supabase Storage: Dc clone/server-icons/")]
+    Supa --> PublicURL["Receive public icon URL"]
+    PublicURL --> PostServer
+
+    HasIcon -->|"No"| PostServer["POST /api/servers/ via Vite proxy"]
+    PostServer --> Router["routers/servers.py: create_server()"]
+    Router --> CheckOwner{"Owner user exists in users?"}
+    CheckOwner -->|"No"| Err404["Rollback & return 404"]
+    CheckOwner -->|"Yes"| Tx["Single DB Transaction"]
+
+    Tx --> InsServer["1. INSERT servers"]
+    InsServer --> InsMember["2. INSERT server_members (role: owner)"]
+    InsMember --> InsCats["3. INSERT server_categories"]
+    InsCats --> InsChans["4. INSERT server_channels (is_private: false)"]
+    InsChans --> Commit["COMMIT & return ServerResponse (nested categories & channels)"]
+    Commit --> RefreshUI["Sidebar updates server list"]
+
+    UserChan["User opens CreateChannel.jsx modal"] -.-> LocalChan["Updates local React UI state only"]
+    LocalChan -.-> StubChan["Planned: POST /channels via empty backend/app/routers/channels.py"]
+```
 
 ---
 
@@ -612,7 +1111,6 @@ cd backend && ./venv/bin/python -m alembic current && ./venv/bin/python -m alemb
 - Implement Quests, Shop, and Server Members views and APIs.
 - Sync `requirements.txt` with `backend/venv` dependencies (or move to `backend/requirements.txt`).
 - Add automated backend (`pytest`) and frontend tests, and fix existing ESLint errors (`vite.config.js` `process` global and React Hooks rules).
-- Add architecture, workflow, and database schema diagrams in the planned documentation pass.
 
 ---
 
